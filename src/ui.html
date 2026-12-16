@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROCK STUDIO</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(15, 23, 42, 0.72);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #00e5ff;
+      --accent-2: #f59e0b;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    body[data-theme="light"] {
+      --bg: #eef2f7;
+      --panel: rgba(255, 255, 255, 0.78);
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #475569;
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+    }
+
+    body[data-theme="cyber"] {
+      --bg: #050811;
+      --panel: rgba(10, 18, 36, 0.78);
+      --border: rgba(0, 229, 255, 0.35);
+      --text: #e2e8f0;
+      --muted: #7dd3fc;
+      --shadow: 0 0 40px rgba(0, 229, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, sans-serif; }
+
+    body {
+      background: radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 45%),
+                  radial-gradient(circle at 80% 75%, color-mix(in srgb, var(--accent-2) 15%, transparent), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: radial-gradient(circle at center, #0f1c36 0%, #050811 75%);
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .lion-wrap {
+      width: 150px;
+      height: 150px;
+      animation: lionPulse 1.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 24px rgba(0, 229, 255, 0.45));
+    }
+
+    @keyframes lionPulse {
+      0%, 100% { transform: scale(0.96); }
+      50% { transform: scale(1.05); }
+    }
+
+    .splash-title { font-size: 28px; font-weight: 800; letter-spacing: 2px; }
+    .splash-dev { font-size: 13px; color: var(--muted); letter-spacing: 1px; }
+
+    .bar {
+      width: 260px;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.1);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      border-left: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand {
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .brand h1 { font-size: 19px; font-weight: 800; }
+    .brand p { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .nav-btn {
+      width: 100%;
+      text-align: right;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .nav-btn:hover { background: rgba(148, 163, 184, 0.12); }
+    .nav-btn.active {
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .main {
+      padding: 24px 28px;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .theme-pills { display: flex; gap: 8px; }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .pill.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .home-center {
+      min-height: 68vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      text-align: center;
+    }
+
+    .app-hero-title {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+    }
+
+    .activate-circle {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--accent) 26%, transparent), var(--panel));
+      box-shadow: var(--shadow), inset 0 0 28px color-mix(in srgb, var(--accent) 22%, transparent);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .activate-circle:hover { transform: scale(1.04); }
+    .activate-circle.active {
+      border-color: #22c55e;
+      box-shadow: 0 0 36px rgba(34, 197, 94, 0.35), var(--shadow);
+    }
+    .activate-circle.recording {
+      border-color: #ef4444;
+      box-shadow: 0 0 42px rgba(239, 68, 68, 0.5), var(--shadow);
+    }
+
+    .status-badge {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 { font-size: 16px; margin-bottom: 14px; }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    select, input[type="text"], input[type="color"] {
+      background: rgba(15, 23, 42, 0.45);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+    body[data-theme="light"] select,
+    body[data-theme="light"] input[type="text"] {
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .save-btn {
+      margin-top: 18px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #061018;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body data-theme="cyber">
+  <div id="splash">
+    <svg class="lion-wrap" viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="60" r="52" stroke="#00e5ff" stroke-width="2" stroke-dasharray="8 6" />
+      <path d="M60 20 C36 20 22 38 24 60 C25 76 35 88 46 95 L60 103 L74 95 C85 88 95 76 96 60 C98 38 84 20 60 20 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+      <circle cx="46" cy="56" r="5" fill="#00e5ff"/>
+      <circle cx="74" cy="56" r="5" fill="#00e5ff"/>
+      <path d="M54 68 L66 68 L60 76 Z" fill="#f59e0b"/>
+      <path d="M48 82 Q60 89 72 82" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <div class="splash-title">ROCK STUDIO</div>
+    <div class="splash-dev">DEVELOPED BY KHALED ABD EL MONIEM</div>
+    <div class="bar"><div class="bar-fill" id="splashBar"></div></div>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>ROCK STUDIO</h1>
+        <p>KHALED ABD EL MONIEM</p>
+      </div>
+      <button class="nav-btn active" data-tab="home">الرئيسية</button>
+      <button class="nav-btn" data-tab="settings">الإعدادات</button>
+      <button class="nav-btn" data-tab="developer">معلومات المطور</button>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="status-badge" id="statusBadge">الحالة: جاري التهيئة...</div>
+        <div class="theme-pills">
+          <button class="pill" data-set-theme="dark">Dark</button>
+          <button class="pill" data-set-theme="light">Light</button>
+          <button class="pill active" data-set-theme="cyber">Cyber 3D</button>
+        </div>
+      </div>
+
+      <section class="view active" id="view-home">
+        <div class="home-center">
+          <div class="app-hero-title">ROCK STUDIO</div>
+          <button class="activate-circle" id="activateBtn">تفعيل التطبيق</button>
+          <div class="status-badge" id="fileInfo">مجلد الحفظ: جاري التحميل...</div>
+        </div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="grid">
+          <div class="card">
+            <h3>إعدادات الصوت</h3>
+            <div class="row"><span>صوت اللعبة / النظام</span><input type="checkbox" id="audSystem" /></div>
+            <div class="row"><span>صوت المايك</span><input type="checkbox" id="audMic" /></div>
+            <div class="row"><span>دمج الصوتين</span><input type="checkbox" id="audMix" /></div>
+          </div>
+
+          <div class="card">
+            <h3>الجودة والفريمات</h3>
+            <div class="row">
+              <span>الدقة</span>
+              <select id="vidRes">
+                <option value="720p">720p HD</option>
+                <option value="1080p">1080p Full HD</option>
+                <option value="1440p">1440p 2K</option>
+              </select>
+            </div>
+            <div class="row">
+              <span>معدل الفريمات (FPS)</span>
+              <select id="vidFps">
+                <option value="30">30 FPS</option>
+                <option value="60">60 FPS</option>
+                <option value="120">120 FPS</option>
+              </select>
+            </div>
+            <div class="row">
+              <span>الجودة</span>
+              <select id="vidQuality">
+                <option value="light">خفيفة</option>
+                <option value="medium">متوسطة</option>
+                <option value="high">عالية</option>
+                <option value="ultra">فائقة (بدون بكسلة)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>المظهر والحفظ</h3>
+            <div class="row">
+              <span>لون الإضاءة</span>
+              <input type="color" id="accentColor" value="#00e5ff" />
+            </div>
+            <div class="row">
+              <span>مجلد الحفظ</span>
+              <input type="text" id="saveDir" style="width: 175px;" />
+            </div>
+          </div>
+        </div>
+        <button class="save-btn" id="saveSettingsBtn">حفظ الإعدادات</button>
+      </section>
+
+      <section class="view" id="view-developer">
+        <div class="card" style="max-width: 540px;">
+          <h3>معلومات المطور</h3>
+          <div class="row"><span>اسم التطبيق</span><strong>ROCK STUDIO</strong></div>
+          <div class="row"><span>المطور</span><strong>KHALED ABD EL MONIEM</strong></div>
+          <div class="row"><span>الإصدار</span><strong>1.0.0</strong></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const splash = document.getElementById("splash");
+    const splashBar = document.getElementById("splashBar");
+    let progress = 0;
+    const timer = setInterval(() => {
+      progress += 25;
+      splashBar.style.width = Math.min(progress, 100) + "%";
+      if (progress >= 100) {
+        clearInterval(timer);
+        setTimeout(() => splash.classList.add("hide"), 250);
+      }
+    }, 160);
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("view-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function applyTheme(theme, accent) {
+      document.body.dataset.theme = theme || "cyber";
+      if (accent) {
+        document.documentElement.style.setProperty("--accent", accent);
+      }
+      document.querySelectorAll(".pill").forEach((p) => {
+        p.classList.toggle("active", p.dataset.setTheme === theme);
+      });
+    }
+
+    document.querySelectorAll(".pill").forEach((pill) => {
+      pill.addEventListener("click", async () => {
+        const theme = pill.dataset.setTheme;
+        applyTheme(theme);
+        if (window.pywebview?.api) {
+          await window.pywebview.api.update_theme(theme);
+        }
+      });
+    });
+
+    function renderState(state) {
+      if (!state) return;
+      const cfg = state.config || {};
+      applyTheme(cfg.theme || "cyber", cfg.accent || "#00e5ff");
+
+      document.getElementById("audSystem").checked = Boolean(cfg.audio?.system);
+      document.getElementById("audMic").checked = Boolean(cfg.audio?.mic);
+      document.getElementById("audMix").checked = Boolean(cfg.audio?.mix);
+      document.getElementById("vidRes").value = cfg.video?.resolution || "1080p";
+      document.getElementById("vidFps").value = String(cfg.video?.fps || 60);
+      document.getElementById("vidQuality").value = cfg.video?.quality || "ultra";
+      document.getElementById("accentColor").value = cfg.accent || "#00e5ff";
+      document.getElementById("saveDir").value = cfg.save_dir || "";
+      document.getElementById("fileInfo").textContent = "مجلد الحفظ: " + (cfg.save_dir || "");
+
+      const btn = document.getElementById("activateBtn");
+      const badge = document.getElementById("statusBadge");
+      btn.classList.remove("active", "recording");
+
+      if (state.recording) {
+        btn.textContent = "جاري التسجيل";
+        btn.classList.add("recording");
+        badge.textContent = "الحالة: جاري تسجيل الشاشة";
+      } else if (cfg.activated) {
+        btn.textContent = "التطبيق مفعل";
+        btn.classList.add("active");
+        badge.textContent = "الحالة: مفعل وجاهز";
+      } else {
+        btn.textContent = "تفعيل التطبيق";
+        badge.textContent = "الحالة: غير مفعل";
+      }
+    }
+
+    document.getElementById("activateBtn").addEventListener("click", async () => {
+      if (window.pywebview?.api) {
+        const res = await window.pywebview.api.toggle_activation();
+        renderState(res);
+      }
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+      if (!window.pywebview?.api) return;
+      const payload = {
+        theme: document.body.dataset.theme,
+        accent: document.getElementById("accentColor").value,
+        save_dir: document.getElementById("saveDir").value,
+        audio: {
+          system: document.getElementById("audSystem").checked,
+          mic: document.getElementById("audMic").checked,
+          mix: document.getElementById("audMix").checked,
+        },
+        video: {
+          resolution: document.getElementById("vidRes").value,
+          fps: Number(document.getElementById("vidFps").value),
+          quality: document.getElementById("vidQuality").value,
+        },
+      };
+      const res = await window.pywebview.api.save_settings(payload);
+      renderState(res);
+    });
+
+    window.addEventListener("pywebviewready", async () => {
+      const state = await window.pywebview.api.get_state();
+      renderState(state);
+    });
+  </script>
+</body>
+</html>
