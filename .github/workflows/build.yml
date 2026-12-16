@@ -34,8 +34,9 @@ jobs:
           choco install innosetup -y
 
       - name: Compile Windows Installer (.exe)
+        shell: pwsh
         run: |
-          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" assets\installer.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "assets\installer.iss"
 
       - name: Upload Installer Artifact
         uses: actions/upload-artifact@v4
