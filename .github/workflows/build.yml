@@ -1,0 +1,44 @@
+name: Build ROCK STUDIO Installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build executable with PyInstaller
+        run: |
+          pyinstaller --noconfirm --onedir --windowed --name ROCK_STUDIO --add-data "src/ui.html;." src/main.py
+
+      - name: Install Inno Setup
+        run: |
+          choco install innosetup -y
+
+      - name: Compile Windows Installer (.exe)
+        run: |
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" assets\installer.iss
+
+      - name: Upload Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROCK_STUDIO_Windows_Installer
+          path: dist_installer\ROCK_STUDIO_Setup.exe
